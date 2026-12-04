@@ -634,8 +634,7 @@
         }
 
         .btn-print { background-color: var(--btn-add); font-size: 13px; padding: 10px; flex: 1; min-width: 140px; }
-        .btn-save-hist { background-color: var(--btn-edit); font-size: 13px; padding: 10px; width: auto; }
-        .btn-clear { background-color: #64748b; font-size: 13px; padding: 10px; width: auto; }
+        .btn-save-hist { background-color: var(--btn-edit); font-size: 13px; padding: 10px; flex: 1; min-width: 140px; }
 
         /* Tarjetas KPI de Ganancias y Cuentas */
         .kpi-grid {
@@ -1096,7 +1095,6 @@
             <div class="actions no-print">
                 <button class="btn btn-print" onclick="printAndArchive()">🖨️ Imprimir / PDF</button>
                 <button class="btn btn-save-hist" onclick="archiveCurrentDocument(true)">💾 Guardar Factura</button>
-                <button class="btn btn-clear" onclick="clearInvoice()">Nueva</button>
             </div>
         </div>
 
@@ -2581,6 +2579,31 @@
         }
     }
 
+    function prepareNextBlankInvoice() {
+        const currentDocNum = parseInt(document.getElementById('doc-number').innerText, 10);
+        if (!isNaN(currentDocNum) && currentDocNum >= getNextDocNumber()) {
+            setNextDocNumber(currentDocNum + 1);
+        }
+
+        localStorage.removeItem(STORAGE_KEYS.CLIENT);
+        localStorage.removeItem(STORAGE_KEYS.ROWS);
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_NUM);
+
+        ['client-name', 'client-phone', 'client-rnc', 'client-address'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('discount-amount').value = '0';
+        document.getElementById('tax-rate').value = '0';
+        document.getElementById('paid-amount').value = '0';
+        document.getElementById('invoice-tbody').innerHTML = '';
+
+        const nextNum = getNextDocNumber();
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_NUM, String(nextNum));
+        document.getElementById('doc-number').innerText = nextNum;
+        calculateTotals();
+        renderActiveInvoicePaymentLog();
+    }
+
     function archiveCurrentDocument(showMessage = false) {
         syncAllRowsStock();
         const snap = getCurrentSnapshot();
@@ -2639,15 +2662,16 @@
 
         const savedOk = writeHistoryWithSpaceRecovery(history);
         if (savedOk) {
+            prepareNextBlankInvoice();
             renderHistory();
             renderAccountsAndProfits();
-            renderActiveInvoicePaymentLog();
             scheduleFirebaseSync();
             if (showMessage) {
                 const extraMsg = (snap.docType === 'invoice' && snap.saldoAmount > 0.009)
                     ? `\nRestante de ${snap.saldoText} registrado en Cuentas Pendientes.`
                     : '';
-                alert(`Documento #${snap.docNumber} guardado y sincronizado.${extraMsg}`);
+                const newDocNum = document.getElementById('doc-number').innerText;
+                alert(`Documento #${snap.docNumber} guardado y sincronizado.${extraMsg}\nSe creó la factura #${newDocNum} lista para usar.`);
             }
             return true;
         } else {
@@ -3097,32 +3121,6 @@
         renderAccountsAndProfits();
         renderActiveInvoicePaymentLog();
         scheduleFirebaseSync();
-    }
-
-    function clearInvoice() {
-        if (!confirm("¿Deseas iniciar una nueva factura/cotización?")) return;
-        const currentDocNum = parseInt(document.getElementById('doc-number').innerText, 10);
-        if (!isNaN(currentDocNum) && currentDocNum >= getNextDocNumber()) {
-            setNextDocNumber(currentDocNum + 1);
-        }
-
-        localStorage.removeItem(STORAGE_KEYS.CLIENT);
-        localStorage.removeItem(STORAGE_KEYS.ROWS);
-        localStorage.removeItem(STORAGE_KEYS.ACTIVE_NUM);
-
-        ['client-name', 'client-phone', 'client-rnc', 'client-address'].forEach(id => {
-            document.getElementById(id).value = '';
-        });
-        document.getElementById('discount-amount').value = '0';
-        document.getElementById('tax-rate').value = '0';
-        document.getElementById('paid-amount').value = '0';
-        document.getElementById('invoice-tbody').innerHTML = '';
-
-        const nextNum = getNextDocNumber();
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_NUM, String(nextNum));
-        document.getElementById('doc-number').innerText = nextNum;
-        calculateTotals();
-        renderActiveInvoicePaymentLog();
     }
 
     function exportBackup() {

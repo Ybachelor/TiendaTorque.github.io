@@ -521,6 +521,63 @@
             margin-top: 14px;
         }
 
+        .payment-log-box {
+            flex: 1;
+            min-width: 240px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+
+        .payment-log-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 12px;
+            color: var(--text-main);
+        }
+
+        .payment-log-list {
+            margin: 0;
+            padding-left: 16px;
+        }
+
+        .payment-log-list li {
+            margin-bottom: 3px;
+        }
+
+        .history-payment-viewer {
+            display: none;
+            margin-top: 10px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+
+        .history-payment-viewer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .history-payment-viewer-header h4 {
+            margin: 0;
+            font-size: 12px;
+            color: var(--text-main);
+        }
+
+        .history-items-summary {
+            display: block;
+            margin-top: 3px;
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
         .totals-box {
             width: 100%;
             max-width: 290px;
@@ -632,6 +689,16 @@
             color: #15803d;
         }
 
+        .payment-detail-panel {
+            display: none;
+            background: var(--bg-subtle);
+            border: 2px solid var(--btn-edit);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
         #scanner-container {
             display: none;
             margin-bottom: 15px;
@@ -676,38 +743,8 @@
         }
 
         /* =========================================================
-           VISTA PREVIA EN PANTALLA CUANDO SE ELIGE TAMAÑO POS
-           ========================================================= */
-        body.pos-preview-80 .invoice-container { max-width: 320px; margin: 0 auto 14px auto; }
-        body.pos-preview-58 .invoice-container { max-width: 245px; margin: 0 auto 14px auto; }
-        body.pos-preview-48 .invoice-container { max-width: 210px; margin: 0 auto 14px auto; }
-
-        body[class*="pos-preview-"] .invoice-header {
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: 6px;
-        }
-        body[class*="pos-preview-"] .header-left {
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-        body[class*="pos-preview-"] .invoice-meta {
-            text-align: center;
-            width: 100%;
-            border-top: 1px dashed var(--border-subtle);
-            padding-top: 4px;
-        }
-        body[class*="pos-preview-"] .client-grid {
-            grid-template-columns: 1fr;
-        }
-        body[class*="pos-preview-"] .totals-box {
-            max-width: 100%;
-        }
-
-        /* =========================================================
-           IMPRESIÓN / PDF: Normal (A4/Carta) y POS Térmico (80/58/48mm)
+           IMPRESIÓN / PDF: Solo cambia al imprimir según el tamaño elegido
+           (La página web en pantalla permanece intacta)
            ========================================================= */
         @media print {
             body {
@@ -716,7 +753,7 @@
                 margin: 0 !important;
                 color: #000000 !important;
             }
-            .nav-tabs, .no-print, .actions, button, #tab-catalog, #tab-accounts, .settings-container, .modal-config, #scanner-container, #image-modal, #quick-search-panel {
+            .nav-tabs, .no-print, .actions, button, #tab-catalog, #tab-accounts, .settings-container, .modal-config, #scanner-container, #image-modal, #quick-search-panel, .payment-log-box {
                 display: none !important;
             }
             #tab-invoice {
@@ -763,7 +800,7 @@
                 print-color-adjust: exact;
             }
 
-            /* Estilos específicos para tickets térmicos POS */
+            /* Tamaños exclusivos para la página impresa / PDF */
             body.print-pos-80 .main-container, body.print-pos-80 .invoice-container {
                 width: 72mm !important;
                 max-width: 72mm !important;
@@ -783,6 +820,32 @@
                 font-size: 9px !important;
             }
 
+            body[class*="print-pos-"] .invoice-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 4px;
+                padding-bottom: 6px;
+                margin-bottom: 8px;
+            }
+            body[class*="print-pos-"] .header-left {
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+            }
+            body[class*="print-pos-"] .invoice-meta {
+                text-align: center;
+                width: 100%;
+                border-top: 1px dashed #000000;
+                padding-top: 3px;
+            }
+            body[class*="print-pos-"] .client-grid {
+                grid-template-columns: 1fr;
+                gap: 2px;
+            }
+            body[class*="print-pos-"] .totals-box {
+                max-width: 100%;
+            }
             body[class*="print-pos-"] .logo-container {
                 width: 48px !important;
                 height: 48px !important;
@@ -857,7 +920,7 @@
                     <label for="next-doc-num">Próximo Nº:</label>
                     <input type="number" id="next-doc-num" min="1" style="width: 66px;" onchange="updateDocNumberFromInput()">
 
-                    <label for="print-format-selector">Papel / POS:</label>
+                    <label for="print-format-selector">Tamaño Imprimir:</label>
                     <select id="print-format-selector" onchange="changePrintFormat(this.value)">
                         <option value="normal">Carta / A4 (Normal)</option>
                         <option value="pos80">POS 80mm (Térmica)</option>
@@ -981,6 +1044,11 @@
             </div>
 
             <div class="invoice-bottom-grid">
+                <div id="active-payment-log-box" class="payment-log-box no-print" style="display:none;">
+                    <h4>Historial de Abonos Registrados</h4>
+                    <ul id="active-payment-log-list" class="payment-log-list"></ul>
+                </div>
+
                 <div class="totals-box">
                     <div class="total-row">
                         <span>Subtotal</span>
@@ -989,14 +1057,14 @@
                     <div class="total-row">
                         <span>Descuento ($)</span>
                         <span>
-                            <input type="number" id="discount-amount" class="mini-num" value="0" min="0" step="0.01" oninput="saveInvoiceState()">
+                            <input type="number" id="discount-amount" class="mini-num" value="0" min="0" step="any" oninput="saveInvoiceState()">
                             <span class="print-only-val" id="print-discount">$0.00</span>
                         </span>
                     </div>
                     <div class="total-row">
                         <span>ITBIS / Imp. (%)</span>
                         <span>
-                            <input type="number" id="tax-rate" class="mini-num" value="0" min="0" max="100" step="0.1" oninput="saveInvoiceState()">
+                            <input type="number" id="tax-rate" class="mini-num" value="0" min="0" max="100" step="any" oninput="saveInvoiceState()">
                             <span class="print-only-val" id="print-tax">0%</span>
                         </span>
                     </div>
@@ -1008,7 +1076,7 @@
                         <span>Abono / Pagado ($)</span>
                         <span style="display:flex; align-items:center; gap:4px;">
                             <button type="button" class="btn-add no-print" style="border:none; border-radius:4px; padding:3px 6px; font-size:10px; cursor:pointer;" onclick="payFullInvoice()" title="Marcar pago completo">100%</button>
-                            <input type="number" id="paid-amount" class="mini-num" value="0" min="0" step="0.01" oninput="saveInvoiceState()">
+                            <input type="number" id="paid-amount" class="mini-num" value="0" min="0" step="any" oninput="saveInvoiceState()">
                             <span class="print-only-val" id="print-paid">$0.00</span>
                         </span>
                     </div>
@@ -1037,15 +1105,23 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="width: 14%;">Nº / Tipo</th>
-                        <th style="width: 18%;">Fecha</th>
-                        <th style="width: 28%;">Cliente</th>
-                        <th style="width: 18%;">Estado / Saldo</th>
+                        <th style="width: 13%;">Nº / Tipo</th>
+                        <th style="width: 16%;">Fecha</th>
+                        <th style="width: 33%;">Cliente / Artículos</th>
+                        <th style="width: 16%;">Estado / Saldo</th>
                         <th style="width: 22%;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="history-tbody"></tbody>
             </table>
+
+            <div id="history-payment-viewer" class="history-payment-viewer">
+                <div class="history-payment-viewer-header">
+                    <h4 id="history-payment-viewer-title">Historial de Abonos Registrados</h4>
+                    <button type="button" class="btn-danger" style="padding: 2px 8px; font-size: 11px;" onclick="closeHistoryPaymentViewer()">Cerrar</button>
+                </div>
+                <div id="history-payment-viewer-body"></div>
+            </div>
         </div>
     </div>
 
@@ -1071,8 +1147,8 @@
                 <input type="text" id="new-item-name" placeholder="Nombre del artículo (Ej. CAMARA HILOOK)">
 
                 <div class="form-row-3">
-                    <input type="number" id="new-item-cost" placeholder="Precio Costo ($ en qué te sale)" step="0.01" min="0">
-                    <input type="number" id="new-item-price" placeholder="Precio Venta ($ al cliente)" step="0.01" min="0">
+                    <input type="number" id="new-item-cost" placeholder="Precio Costo ($ en qué te sale)" step="any" min="0">
+                    <input type="number" id="new-item-price" placeholder="Precio Venta ($ al cliente)" step="any" min="0">
                     <input type="number" id="new-item-stock" placeholder="Stock inicial" min="0" step="1">
                 </div>
 
@@ -1150,19 +1226,27 @@
 
         <div class="card">
             <h3>Cuentas Pendientes por Cobrar (Clientes con Restante)</h3>
-            <p style="font-size: 11px; color: var(--text-muted); margin-top: 0;">Aquí aparecen automáticamente los clientes que no pagaron completa su factura. Registra abonos o salda la cuenta cuando paguen.</p>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 0;">Aquí aparecen automáticamente los clientes que no pagaron completa su factura. Registra abonos, salda la cuenta o revisa el historial de abonos por si hay reclamo.</p>
             <table>
                 <thead>
                     <tr>
                         <th style="width: 14%;">Factura</th>
-                        <th style="width: 26%;">Cliente / Tel.</th>
-                        <th style="width: 22%;">Total / Abonado</th>
-                        <th style="width: 16%;">Restante</th>
-                        <th style="width: 22%;">Abonar / Saldar</th>
+                        <th style="width: 24%;">Cliente / Tel.</th>
+                        <th style="width: 20%;">Total / Abonado</th>
+                        <th style="width: 15%;">Restante</th>
+                        <th style="width: 27%;">Abonar / Historial</th>
                     </tr>
                 </thead>
                 <tbody id="pending-accounts-tbody"></tbody>
             </table>
+
+            <div id="payment-detail-panel" class="payment-detail-panel">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong id="payment-detail-title">Historial de Abonos</strong>
+                    <button type="button" class="btn-danger" style="padding:2px 8px; font-size:11px;" onclick="closePaymentHistoryPanel()">Cerrar</button>
+                </div>
+                <div id="payment-detail-body"></div>
+            </div>
         </div>
 
         <div class="card">
@@ -1204,6 +1288,7 @@
     const FIREBASE_DB_URL = "https://torque-c54a6-default-rtdb.firebaseio.com";
     const FIREBASE_NODE = "torque_tienda_v2";
     let isApplyingRemoteSync = false;
+    let isLoadingHistoryDoc = false;
     let firebaseSyncTimer = null;
 
     function collectCloudPayload() {
@@ -1256,6 +1341,7 @@
                 localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(remote.history));
                 renderHistory();
                 renderAccountsAndProfits();
+                renderActiveInvoicePaymentLog();
             }
             if (remote.nextDocNumber) {
                 const cleanNum = Math.max(1, parseInt(remote.nextDocNumber, 10) || 10000);
@@ -1328,26 +1414,43 @@
     }
 
     // =========================================================
-    // FORMATO DE IMPRESIÓN (NORMAL / POS 80mm / 58mm / 48mm)
+    // TAMAÑO DE PÁGINA A IMPRIMIR (NORMAL / POS 80mm / 58mm / 48mm)
+    // Solo afecta la impresión/PDF; la web en pantalla no cambia.
     // =========================================================
+    let dynamicPrintPageStyle = null;
+
+    function applyPrintPageRule(chosen) {
+        if (!dynamicPrintPageStyle) {
+            dynamicPrintPageStyle = document.createElement('style');
+            dynamicPrintPageStyle.id = 'dynamic-print-page-style';
+            document.head.appendChild(dynamicPrintPageStyle);
+        }
+        if (chosen === 'pos80') {
+            dynamicPrintPageStyle.textContent = `@media print { @page { size: 80mm auto; margin: 3mm; } }`;
+        } else if (chosen === 'pos58') {
+            dynamicPrintPageStyle.textContent = `@media print { @page { size: 58mm auto; margin: 2mm; } }`;
+        } else if (chosen === 'pos48') {
+            dynamicPrintPageStyle.textContent = `@media print { @page { size: 48mm auto; margin: 2mm; } }`;
+        } else {
+            dynamicPrintPageStyle.textContent = `@media print { @page { size: auto; margin: 10mm; } }`;
+        }
+    }
+
     function changePrintFormat(formatName) {
         const valid = ['normal', 'pos80', 'pos58', 'pos48'];
         const chosen = valid.includes(formatName) ? formatName : 'normal';
         localStorage.setItem(STORAGE_KEYS.PRINT_FORMAT, chosen);
 
-        document.body.classList.remove(
-            'pos-preview-80', 'pos-preview-58', 'pos-preview-48',
-            'print-pos-80', 'print-pos-58', 'print-pos-48'
-        );
-
+        document.body.classList.remove('print-pos-80', 'print-pos-58', 'print-pos-48');
         if (chosen === 'pos80') {
-            document.body.classList.add('pos-preview-80', 'print-pos-80');
+            document.body.classList.add('print-pos-80');
         } else if (chosen === 'pos58') {
-            document.body.classList.add('pos-preview-58', 'print-pos-58');
+            document.body.classList.add('print-pos-58');
         } else if (chosen === 'pos48') {
-            document.body.classList.add('pos-preview-48', 'print-pos-48');
+            document.body.classList.add('print-pos-48');
         }
 
+        applyPrintPageRule(chosen);
         const sel = document.getElementById('print-format-selector');
         if (sel) sel.value = chosen;
     }
@@ -1390,6 +1493,11 @@
     function formatMoney(num) {
         const val = Number(num) || 0;
         return '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatCleanInputNumber(num) {
+        const val = Number(num) || 0;
+        return String(Number(val.toFixed(2)));
     }
 
     function getCurrentActiveMode() {
@@ -1640,6 +1748,7 @@
             document.getElementById('tab-invoice').classList.add('active');
             document.querySelectorAll('.tab-btn')[0].classList.add('active');
             renderHistory();
+            renderActiveInvoicePaymentLog();
         } else if (tabName === 'catalog') {
             document.getElementById('tab-catalog').classList.add('active');
             document.querySelectorAll('.tab-btn')[1].classList.add('active');
@@ -1756,7 +1865,9 @@
             docTitle.innerText = 'Factura';
             quoteNotice.style.display = 'none';
         }
-        syncAllRowsStock();
+        if (!isLoadingHistoryDoc) {
+            syncAllRowsStock();
+        }
         saveInvoiceState();
     }
 
@@ -2054,6 +2165,10 @@
     // SINCRONIZACIÓN EXACTA DEL STOCK CON LAS FILAS DE FACTURA
     // =========================================================
     function handleRowQuantityOrDescChange(row) {
+        if (isLoadingHistoryDoc) {
+            saveInvoiceState();
+            return;
+        }
         const isQuote = document.getElementById('doc-type').value === 'quote';
         const desc = row.querySelector('.desc').value.trim();
         const barcode = (row.dataset.barcode || '').trim();
@@ -2145,7 +2260,7 @@
                 <span class="print-only-val print-desc">${escapeHtml(desc)}</span>
             </td>
             <td>
-                <input type="number" class="table-input price" value="${escapeHtml(price)}" step="0.01" min="0" oninput="saveInvoiceState()">
+                <input type="number" class="table-input price" value="${escapeHtml(price)}" step="any" min="0" oninput="saveInvoiceState()">
                 <span class="print-only-val print-price">${formatMoney(price)}</span>
             </td>
             <td class="row-total" style="font-size: 11px; text-align: right;">$0.00</td>
@@ -2156,7 +2271,7 @@
     }
 
     function addRow() {
-        appendInvoiceRow(1, '', 0.00, { cost: 0, deductedQty: 0 });
+        appendInvoiceRow(1, '', 0, { cost: 0, deductedQty: 0 });
     }
 
     function deleteRow(button) {
@@ -2165,7 +2280,14 @@
         const barcode = (row.dataset.barcode || '').trim();
         const deductedQty = parseInt(row.dataset.deductedQty, 10) || 0;
 
-        if (deductedQty > 0) {
+        const docNum = document.getElementById('doc-number').innerText;
+        const docType = document.getElementById('doc-type').value;
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+        const isAlreadyInHistory = history.some(
+            h => String(h.docNumber) === String(docNum) && (h.docType || 'invoice') === docType
+        );
+
+        if (deductedQty > 0 && !isAlreadyInHistory) {
             const productInCatalog = findCatalogItemByNameOrBarcode(desc, barcode);
             if (productInCatalog) {
                 productInCatalog.stock += deductedQty;
@@ -2180,7 +2302,7 @@
     function payFullInvoice() {
         calculateTotals();
         const grandTotal = getCurrentGrandTotalNumber();
-        document.getElementById('paid-amount').value = grandTotal.toFixed(2);
+        document.getElementById('paid-amount').value = formatCleanInputNumber(grandTotal);
         saveInvoiceState();
     }
 
@@ -2233,6 +2355,29 @@
         document.getElementById('print-paid').innerText = formatMoney(parseFloat(document.getElementById('paid-amount').value) || 0);
     }
 
+    function renderActiveInvoicePaymentLog() {
+        const box = document.getElementById('active-payment-log-box');
+        const list = document.getElementById('active-payment-log-list');
+        if (!box || !list) return;
+
+        const docNum = document.getElementById('doc-number').innerText;
+        const docType = document.getElementById('doc-type').value;
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+        const matched = history.find(h => String(h.docNumber) === String(docNum) && (h.docType || 'invoice') === docType);
+
+        if (!matched || !Array.isArray(matched.paymentLog) || matched.paymentLog.length === 0) {
+            box.style.display = 'none';
+            list.innerHTML = '';
+            return;
+        }
+
+        box.style.display = 'block';
+        list.innerHTML = matched.paymentLog.map(p => {
+            const remText = typeof p.remainingAfter === 'number' ? ` • Restante: <strong>${formatMoney(p.remainingAfter)}</strong>` : '';
+            return `<li><strong>${formatMoney(p.amount)}</strong> (${escapeHtml(p.note || 'Abono')}) — <small>${escapeHtml(p.date)}</small>${remText}</li>`;
+        }).join('');
+    }
+
     function saveInvoiceState() {
         let activeNum = localStorage.getItem(STORAGE_KEYS.ACTIVE_NUM);
         if (!activeNum) {
@@ -2264,8 +2409,10 @@
             });
         });
 
-        localStorage.setItem(STORAGE_KEYS.CLIENT, JSON.stringify(clientData));
-        localStorage.setItem(STORAGE_KEYS.ROWS, JSON.stringify(rowsData));
+        try {
+            localStorage.setItem(STORAGE_KEYS.CLIENT, JSON.stringify(clientData));
+            localStorage.setItem(STORAGE_KEYS.ROWS, JSON.stringify(rowsData));
+        } catch (_) {}
         calculateTotals();
     }
 
@@ -2317,6 +2464,7 @@
         calculateTotals();
         renderHistory();
         renderAccountsAndProfits();
+        renderActiveInvoicePaymentLog();
     }
 
     function calculateTotals() {
@@ -2399,10 +2547,38 @@
             totalCostAmount: totalCost,
             profitAmount: netProfit,
             rows,
+            stockRestored: false,
             subtotalText: formatMoney(subtotal),
             totalText: formatMoney(grandTotal),
             saldoText: formatMoney(saldo)
         };
+    }
+
+    function writeHistoryWithSpaceRecovery(historyList) {
+        const trimmed = historyList.slice(0, 200);
+        try {
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(trimmed));
+            return true;
+        } catch (_) {
+            const withoutRowImgs = trimmed.map(doc => ({
+                ...doc,
+                rows: Array.isArray(doc.rows)
+                    ? doc.rows.map(({ image, ...rest }) => rest)
+                    : []
+            }));
+            try {
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(withoutRowImgs));
+                return true;
+            } catch (_) {
+                for (let limit = Math.min(trimmed.length, 60); limit >= 1; limit -= 10) {
+                    try {
+                        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(withoutRowImgs.slice(0, limit)));
+                        return true;
+                    } catch (_) {}
+                }
+                return false;
+            }
+        }
     }
 
     function archiveCurrentDocument(showMessage = false) {
@@ -2420,20 +2596,52 @@
             }
         }
 
-        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
-        const existingIdx = history.findIndex(h => h.docNumber === snap.docNumber && h.docType === snap.docType);
+        let history = [];
+        try {
+            history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+            if (!Array.isArray(history)) history = [];
+        } catch (_) {
+            history = [];
+        }
+
+        const existingIdx = history.findIndex(h => String(h.docNumber) === String(snap.docNumber) && (h.docType || 'invoice') === snap.docType);
         if (existingIdx !== -1) {
-            snap.paymentLog = history[existingIdx].paymentLog || [];
+            const prevDoc = history[existingIdx];
+            const prevLog = Array.isArray(prevDoc.paymentLog) ? prevDoc.paymentLog : [];
+            const prevPaid = Number(prevDoc.paid) || 0;
+            const diffPaid = Number((snap.paid - prevPaid).toFixed(2));
+            if (diffPaid > 0.009) {
+                snap.paymentLog = [
+                    ...prevLog,
+                    {
+                        date: snap.date,
+                        amount: diffPaid,
+                        note: snap.saldoAmount <= 0.009 ? 'Saldo completado al guardar' : 'Abono registrado al guardar',
+                        remainingAfter: Number(snap.saldoAmount.toFixed(2))
+                    }
+                ];
+            } else {
+                snap.paymentLog = prevLog;
+            }
+            snap.stockRestored = false;
             history[existingIdx] = snap;
         } else {
-            snap.paymentLog = snap.paid > 0 ? [{ date: snap.date, amount: snap.paid, note: 'Pago inicial' }] : [];
+            snap.paymentLog = snap.paid > 0
+                ? [{
+                    date: snap.date,
+                    amount: Number(snap.paid.toFixed(2)),
+                    note: snap.saldoAmount <= 0.009 ? 'Pago inicial (Saldado)' : 'Abono inicial',
+                    remainingAfter: Number(snap.saldoAmount.toFixed(2))
+                }]
+                : [];
             history.unshift(snap);
         }
 
-        try {
-            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history.slice(0, 200)));
+        const savedOk = writeHistoryWithSpaceRecovery(history);
+        if (savedOk) {
             renderHistory();
             renderAccountsAndProfits();
+            renderActiveInvoicePaymentLog();
             scheduleFirebaseSync();
             if (showMessage) {
                 const extraMsg = (snap.docType === 'invoice' && snap.saldoAmount > 0.009)
@@ -2442,8 +2650,10 @@
                 alert(`Documento #${snap.docNumber} guardado y sincronizado.${extraMsg}`);
             }
             return true;
-        } catch (err) {
-            if (showMessage) alert("No se pudo guardar en el historial.");
+        } else {
+            if (showMessage) {
+                alert("No se pudo guardar en el historial porque el almacenamiento del navegador está lleno. Intenta eliminar fotos grandes del inventario o descargar un respaldo y limpiar registros viejos.");
+            }
             return false;
         }
     }
@@ -2495,6 +2705,54 @@
         return { total, paid, saldo, cost, profit };
     }
 
+    function formatDocItemsSummary(item) {
+        if (!Array.isArray(item.rows) || item.rows.length === 0) {
+            return 'Sin artículos';
+        }
+        return item.rows
+            .map(r => {
+                const qty = Number(r.qty) || 0;
+                const name = (r.desc || '').trim() || 'Artículo';
+                return `${qty}x ${name}`;
+            })
+            .join(', ');
+    }
+
+    // =========================================================
+    // VISOR INDEPENDIENTE DE ABONOS EN EL HISTORIAL (BOTÓN "VER")
+    // =========================================================
+    let viewedHistoryIndex = null;
+
+    function viewHistoryPayments(idx) {
+        viewedHistoryIndex = idx;
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+        const doc = history[idx];
+        const box = document.getElementById('history-payment-viewer');
+        const titleEl = document.getElementById('history-payment-viewer-title');
+        const bodyEl = document.getElementById('history-payment-viewer-body');
+        if (!doc || !box || !titleEl || !bodyEl) return;
+
+        const logs = Array.isArray(doc.paymentLog) ? doc.paymentLog : [];
+        titleEl.innerText = `Historial de Abonos Registrados — #${doc.docNumber} (${doc.clientName})`;
+
+        if (logs.length === 0) {
+            bodyEl.innerHTML = `<p style="margin:0; color:var(--text-muted);">Esta factura no tiene abonos registrados.</p>`;
+        } else {
+            bodyEl.innerHTML = `<ul class="payment-log-list">` + logs.map(p => {
+                const remText = typeof p.remainingAfter === 'number' ? ` • Restante: <strong>${formatMoney(p.remainingAfter)}</strong>` : '';
+                return `<li><strong>${formatMoney(p.amount)}</strong> (${escapeHtml(p.note || 'Abono')}) — <small>${escapeHtml(p.date || 'Sin fecha')}</small>${remText}</li>`;
+            }).join('') + `</ul>`;
+        }
+
+        box.style.display = 'block';
+    }
+
+    function closeHistoryPaymentViewer() {
+        viewedHistoryIndex = null;
+        const box = document.getElementById('history-payment-viewer');
+        if (box) box.style.display = 'none';
+    }
+
     function renderHistory() {
         const tbody = document.getElementById('history-tbody');
         if (!tbody) return;
@@ -2503,12 +2761,14 @@
 
         if (history.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888; padding:12px;">Aún no hay documentos guardados en el historial.</td></tr>`;
+            closeHistoryPaymentViewer();
             return;
         }
 
         history.forEach((item, idx) => {
             const tipoLabel = item.docType === 'quote' ? 'Cot.' : 'Fac.';
             const fin = getDocFinancials(item);
+            const itemsSummary = formatDocItemsSummary(item);
             const statusHtml = item.docType === 'quote'
                 ? `<span style="color:var(--text-muted); font-size:11px;">Cotización</span>`
                 : (fin.saldo > 0.009
@@ -2519,20 +2779,70 @@
                 <tr>
                     <td><strong>#${escapeHtml(item.docNumber)}</strong> <small>(${tipoLabel})</small></td>
                     <td><small>${escapeHtml(item.date)}</small></td>
-                    <td>${escapeHtml(item.clientName)}<br><small style="color:var(--text-muted);">Total: ${formatMoney(fin.total)}</small></td>
+                    <td>
+                        <strong>${escapeHtml(item.clientName)}</strong> <small style="color:var(--text-muted);">• Total: ${formatMoney(fin.total)}</small>
+                        <span class="history-items-summary"><strong>Artículos:</strong> ${escapeHtml(itemsSummary)}</span>
+                    </td>
                     <td>${statusHtml}</td>
                     <td>
+                        <button class="btn btn-action" style="background:var(--btn-primary);" onclick="viewHistoryPayments(${idx})">Ver</button>
                         <button class="btn btn-edit btn-action" onclick="loadFromHistory(${idx})">Cargar</button>
                         <button class="btn btn-danger btn-action" onclick="deleteHistoryItem(${idx})">Borrar</button>
                     </td>
                 </tr>
             `;
         });
+
+        if (viewedHistoryIndex !== null && history[viewedHistoryIndex]) {
+            viewHistoryPayments(viewedHistoryIndex);
+        } else {
+            closeHistoryPaymentViewer();
+        }
     }
 
     // =========================================================
-    // CUENTAS PENDIENTES POR COBRAR Y RECUENTO DE GANANCIAS
+    // CUENTAS PENDIENTES, HISTORIAL DE ABONOS Y GANANCIAS
     // =========================================================
+    let inspectedHistoryIndex = null;
+
+    function openPaymentHistoryPanel(historyIndex) {
+        inspectedHistoryIndex = historyIndex;
+        const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+        const doc = history[historyIndex];
+        const panel = document.getElementById('payment-detail-panel');
+        const titleEl = document.getElementById('payment-detail-title');
+        const bodyEl = document.getElementById('payment-detail-body');
+        if (!doc || !panel || !titleEl || !bodyEl) return;
+
+        const fin = getDocFinancials(doc);
+        const logs = Array.isArray(doc.paymentLog) ? doc.paymentLog : [];
+
+        titleEl.innerText = `Historial de Abonos — Factura #${doc.docNumber} (${doc.clientName})`;
+        const summaryHtml = `
+            <div style="margin-bottom: 8px; padding: 6px 8px; background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border-subtle);">
+                Total Factura: <strong>${formatMoney(fin.total)}</strong> •
+                Total Abonado: <strong style="color:#16a34a;">${formatMoney(fin.paid)}</strong> •
+                Restante Actual: <strong style="color:${fin.saldo > 0.009 ? '#dc2626' : '#16a34a'};">${formatMoney(fin.saldo)}</strong>
+            </div>
+        `;
+
+        const listHtml = logs.length === 0
+            ? `<p style="margin:0; color:var(--text-muted);">No hay abonos registrados en la bitácora de esta factura.</p>`
+            : `<ul class="payment-log-list">` + logs.map((entry, i) => {
+                const rem = typeof entry.remainingAfter === 'number' ? ` • Saldo restante tras el pago: <strong>${formatMoney(entry.remainingAfter)}</strong>` : '';
+                return `<li><strong>#${i + 1}</strong> — <strong>${formatMoney(entry.amount)}</strong> (${escapeHtml(entry.note || 'Abono')}) el <small>${escapeHtml(entry.date || 'Sin fecha')}</small>${rem}</li>`;
+            }).join('') + `</ul>`;
+
+        bodyEl.innerHTML = summaryHtml + listHtml;
+        panel.style.display = 'block';
+    }
+
+    function closePaymentHistoryPanel() {
+        inspectedHistoryIndex = null;
+        const panel = document.getElementById('payment-detail-panel');
+        if (panel) panel.style.display = 'none';
+    }
+
     function renderAccountsAndProfits() {
         const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
         const invoices = history
@@ -2583,24 +2893,34 @@
         if (pendingList.length === 0) {
             pendingTbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888; padding:14px;">No hay cuentas pendientes por cobrar. ¡Todos los clientes están al día!</td></tr>`;
         } else {
-            pendingTbody.innerHTML = pendingList.map(({ doc, originalIndex, fin }) => `
-                <tr>
-                    <td><strong>#${escapeHtml(doc.docNumber)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(doc.date)}</small></td>
-                    <td>
-                        <strong>${escapeHtml(doc.clientName)}</strong>
-                        ${doc.clientPhone ? `<br><small style="color:var(--text-muted);">Tel: ${escapeHtml(doc.clientPhone)}</small>` : ''}
-                    </td>
-                    <td>
-                        <small>Total: ${formatMoney(fin.total)}</small><br>
-                        <small style="color:#16a34a;">Abonado: ${formatMoney(fin.paid)}</small>
-                    </td>
-                    <td><strong style="color:#dc2626; font-size:13px;">${formatMoney(fin.saldo)}</strong></td>
-                    <td>
-                        <button class="btn btn-add btn-action" onclick="registerClientPayment(${originalIndex}, false)">+ Abonar</button>
-                        <button class="btn btn-edit btn-action" onclick="registerClientPayment(${originalIndex}, true)">Saldar Todo</button>
-                    </td>
-                </tr>
-            `).join('');
+            pendingTbody.innerHTML = pendingList.map(({ doc, originalIndex, fin }) => {
+                const abonosCount = Array.isArray(doc.paymentLog) ? doc.paymentLog.length : 0;
+                return `
+                    <tr>
+                        <td><strong>#${escapeHtml(doc.docNumber)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(doc.date)}</small></td>
+                        <td>
+                            <strong>${escapeHtml(doc.clientName)}</strong>
+                            ${doc.clientPhone ? `<br><small style="color:var(--text-muted);">Tel: ${escapeHtml(doc.clientPhone)}</small>` : ''}
+                        </td>
+                        <td>
+                            <small>Total: ${formatMoney(fin.total)}</small><br>
+                            <small style="color:#16a34a;">Abonado: ${formatMoney(fin.paid)}</small>
+                        </td>
+                        <td><strong style="color:#dc2626; font-size:13px;">${formatMoney(fin.saldo)}</strong></td>
+                        <td>
+                            <button class="btn btn-add btn-action" onclick="registerClientPayment(${originalIndex}, false)">+ Abonar</button>
+                            <button class="btn btn-edit btn-action" onclick="registerClientPayment(${originalIndex}, true)">Saldar Todo</button>
+                            <button class="btn btn-action" style="background:var(--btn-primary);" onclick="openPaymentHistoryPanel(${originalIndex})">Ver Abonos (${abonosCount})</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        if (inspectedHistoryIndex !== null && history[inspectedHistoryIndex]) {
+            openPaymentHistoryPanel(inspectedHistoryIndex);
+        } else {
+            closePaymentHistoryPanel();
         }
 
         const profitTbody = document.getElementById('profit-breakdown-tbody');
@@ -2634,7 +2954,7 @@
         if (!payAll) {
             const raw = prompt(
                 `Cliente: ${doc.clientName} (Factura #${doc.docNumber})\nRestante actual: ${formatMoney(fin.saldo)}\n\nIngresa el monto del abono ($):`,
-                fin.saldo.toFixed(2)
+                formatCleanInputNumber(fin.saldo)
             );
             if (raw === null) return;
             amountToAdd = parseFloat(raw);
@@ -2653,23 +2973,26 @@
 
         const newPaid = (Number(doc.paid) || 0) + amountToAdd;
         const newSaldo = Math.max(0, fin.total - newPaid);
+        const paymentDate = new Date().toLocaleString();
 
         doc.paid = Number(newPaid.toFixed(2));
         doc.saldoAmount = Number(newSaldo.toFixed(2));
         doc.saldoText = formatMoney(newSaldo);
         doc.paymentLog = Array.isArray(doc.paymentLog) ? doc.paymentLog : [];
         doc.paymentLog.push({
-            date: new Date().toLocaleString(),
+            date: paymentDate,
             amount: Number(amountToAdd.toFixed(2)),
-            note: newSaldo <= 0.009 ? 'Saldo completo' : 'Abono parcial'
+            note: newSaldo <= 0.009 ? 'Saldo completo' : 'Abono parcial',
+            remainingAfter: Number(newSaldo.toFixed(2))
         });
 
         history[historyIndex] = doc;
-        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+        writeHistoryWithSpaceRecovery(history);
 
         if (document.getElementById('doc-number').innerText === String(doc.docNumber)) {
-            document.getElementById('paid-amount').value = doc.paid;
+            document.getElementById('paid-amount').value = formatCleanInputNumber(doc.paid);
             saveInvoiceState();
+            renderActiveInvoicePaymentLog();
         }
 
         renderHistory();
@@ -2686,47 +3009,93 @@
         const item = history[idx];
         if (!item) return;
 
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_NUM, String(item.docNumber));
-        document.getElementById('doc-number').innerText = item.docNumber;
-        document.getElementById('doc-type').value = item.docType || 'invoice';
+        isLoadingHistoryDoc = true;
+        try {
+            const isQuote = (item.docType || 'invoice') === 'quote';
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_NUM, String(item.docNumber));
+            document.getElementById('doc-number').innerText = item.docNumber;
+            document.getElementById('doc-type').value = item.docType || 'invoice';
 
-        const docTitle = document.getElementById('doc-title');
-        const quoteNotice = document.getElementById('quote-notice');
-        if (item.docType === 'quote') {
-            docTitle.innerText = 'Cotización';
-            quoteNotice.style.display = 'block';
-        } else {
-            docTitle.innerText = 'Factura';
-            quoteNotice.style.display = 'none';
+            const docTitle = document.getElementById('doc-title');
+            const quoteNotice = document.getElementById('quote-notice');
+            if (isQuote) {
+                docTitle.innerText = 'Cotización';
+                quoteNotice.style.display = 'block';
+            } else {
+                docTitle.innerText = 'Factura';
+                quoteNotice.style.display = 'none';
+            }
+
+            document.getElementById('client-name').value = item.clientName === 'Cliente General' ? '' : item.clientName;
+            document.getElementById('client-phone').value = item.clientPhone || '';
+            document.getElementById('client-rnc').value = item.clientRnc || '';
+            document.getElementById('client-address').value = item.clientAddress || '';
+            document.getElementById('discount-amount').value = formatCleanInputNumber(item.discount ?? 0);
+            document.getElementById('tax-rate').value = formatCleanInputNumber(item.taxRate ?? 0);
+            document.getElementById('paid-amount').value = formatCleanInputNumber(item.paid ?? 0);
+
+            const tbody = document.getElementById('invoice-tbody');
+            tbody.innerHTML = '';
+            (item.rows || []).forEach(r => {
+                appendInvoiceRow(r.qty, r.desc, r.price, {
+                    cost: r.cost,
+                    barcode: r.barcode,
+                    deductedQty: 0
+                });
+            });
+
+            saveInvoiceState();
+            renderActiveInvoicePaymentLog();
+            switchTab('invoice');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } finally {
+            isLoadingHistoryDoc = false;
         }
+    }
 
-        document.getElementById('client-name').value = item.clientName === 'Cliente General' ? '' : item.clientName;
-        document.getElementById('client-phone').value = item.clientPhone || '';
-        document.getElementById('client-rnc').value = item.clientRnc || '';
-        document.getElementById('client-address').value = item.clientAddress || '';
-        document.getElementById('discount-amount').value = item.discount ?? 0;
-        document.getElementById('tax-rate').value = item.taxRate ?? 0;
-        document.getElementById('paid-amount').value = item.paid ?? 0;
-
-        const tbody = document.getElementById('invoice-tbody');
-        tbody.innerHTML = '';
-        (item.rows || []).forEach(r => appendInvoiceRow(r.qty, r.desc, r.price, {
-            cost: r.cost,
-            barcode: r.barcode,
-            deductedQty: r.deductedQty !== undefined ? r.deductedQty : (item.docType === 'quote' ? 0 : r.qty)
-        }));
-        saveInvoiceState();
-        switchTab('invoice');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    function restoreStockFromHistoryItem(item) {
+        if (!item || (item.docType || 'invoice') === 'quote' || item.stockRestored) return;
+        let changed = false;
+        (item.rows || []).forEach(r => {
+            const qtyToReturn = Math.max(0, parseInt(r.qty, 10) || 0);
+            if (qtyToReturn <= 0) return;
+            const prod = findCatalogItemByNameOrBarcode(r.desc || '', r.barcode || '');
+            if (prod) {
+                prod.stock = (Number(prod.stock) || 0) + qtyToReturn;
+                changed = true;
+            }
+        });
+        item.stockRestored = true;
+        if (changed) {
+            saveCatalogStorage();
+            renderCatalog();
+        }
     }
 
     function deleteHistoryItem(idx) {
-        if (!confirm("¿Eliminar este registro del historial?")) return;
         const history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+        const target = history[idx];
+        const isInvoiceWithStock = target && (target.docType || 'invoice') !== 'quote' && !target.stockRestored;
+        const msg = isInvoiceWithStock
+            ? "¿Eliminar esta factura del historial y devolver sus artículos al stock?"
+            : "¿Eliminar este registro del historial?";
+        if (!confirm(msg)) return;
+
+        if (target) {
+            restoreStockFromHistoryItem(target);
+        }
+
         history.splice(idx, 1);
-        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+        writeHistoryWithSpaceRecovery(history);
+        if (inspectedHistoryIndex === idx) {
+            closePaymentHistoryPanel();
+        }
+        if (viewedHistoryIndex === idx) {
+            closeHistoryPaymentViewer();
+        }
         renderHistory();
         renderAccountsAndProfits();
+        renderActiveInvoicePaymentLog();
         scheduleFirebaseSync();
     }
 
@@ -2753,6 +3122,7 @@
         localStorage.setItem(STORAGE_KEYS.ACTIVE_NUM, String(nextNum));
         document.getElementById('doc-number').innerText = nextNum;
         calculateTotals();
+        renderActiveInvoicePaymentLog();
     }
 
     function exportBackup() {
@@ -2798,7 +3168,7 @@
                     localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(data.config));
                 }
                 if (Array.isArray(data.history)) {
-                    localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(data.history));
+                    writeHistoryWithSpaceRecovery(data.history);
                 }
                 if (data.nextDocNumber) {
                     setNextDocNumber(data.nextDocNumber);
